@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hub Site App Sitemap</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="header">
+        <h1>Hub Site App Sitemap</h1>
+        <p>
+          Enter the item ID for an ArcGIS Online Hub Site Application. This will
+          load its catalog and render a sitemap of groups and items.
+        </p>
+      </header>
+
+      <section class="card">
+        <form id="sitemap-form" class="form">
+          <label class="field">
+            <span>Hub Site Application Item ID</span>
+            <input
+              id="item-id"
+              name="itemId"
+              type="text"
+              placeholder="e.g., 3ef..."
+              required
+            />
+          </label>
+          <label class="field">
+            <span>Optional token (private content)</span>
+            <input id="token" name="token" type="password" placeholder="" />
+          </label>
+          <button class="button" type="submit">Load Sitemap</button>
+        </form>
+        <div id="status" class="status" aria-live="polite"></div>
+      </section>
+
+      <section class="card">
+        <div id="summary" class="summary"></div>
+        <div class="tabs" role="tablist" aria-label="Sitemap views">
+          <button
+            class="tab-button active"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="sitemap-panel"
+            id="sitemap-tab"
+            data-target="sitemap-panel"
+          >
+            List view
+          </button>
+          <button
+            class="tab-button"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="graph-panel"
+            id="graph-tab"
+            data-target="graph-panel"
+          >
+            Graph view
+          </button>
+          <button
+            class="tab-button"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="sites-graph-panel"
+            id="sites-graph-tab"
+            data-target="sites-graph-panel"
+          >
+            Sites graph
+          </button>
+        </div>
+        <div
+          id="sitemap-panel"
+          class="tab-panel active"
+          role="tabpanel"
+          aria-labelledby="sitemap-tab"
+        >
+          <div id="sitemap" class="sitemap"></div>
+        </div>
+        <div
+          id="graph-panel"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="graph-tab"
+        >
+          <div id="graph" class="graph"></div>
+        </div>
+        <div
+          id="sites-graph-panel"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="sites-graph-tab"
+        >
+          <div id="sites-graph" class="graph"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
