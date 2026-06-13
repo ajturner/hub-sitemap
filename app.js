@@ -2,6 +2,8 @@ const AGO_BASE = "https://www.arcgis.com/sharing/rest";
 const HUB_DOMAIN_SERVICE_BASE = "https://hub.arcgis.com/utilities/domains";
 
 const form = document.getElementById("sitemap-form");
+const siteInputEl = document.getElementById("site-input");
+const tokenEl = document.getElementById("token");
 const statusEl = document.getElementById("status");
 const summaryEl = document.getElementById("summary");
 const sitemapEl = document.getElementById("sitemap");
@@ -9,6 +11,7 @@ const graphEl = document.getElementById("graph");
 const sitesGraphEl = document.getElementById("sites-graph");
 const tabButtons = Array.from(document.querySelectorAll(".tab-button"));
 const tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
+const SITE_QUERY_PARAM = "site";
 
 const setStatus = (message, isError = false) => {
   statusEl.textContent = message;
@@ -798,20 +801,52 @@ const loadSitemap = async (itemId, token, resolvedSummary = "") => {
   setStatus("Sitemap loaded.");
 };
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const siteInput = document.getElementById("site-input").value.trim();
-  const token = document.getElementById("token").value.trim();
+const updateSiteQuery = (siteInput) => {
+  const url = new URL(window.location.href);
+  if (siteInput) {
+    url.searchParams.set(SITE_QUERY_PARAM, siteInput);
+  } else {
+    url.searchParams.delete(SITE_QUERY_PARAM);
+  }
+  window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+};
 
+const submitSiteInput = async (siteInput, token) => {
   if (!siteInput) {
     setStatus("Please provide a Hub site domain or item id.", true);
     return;
   }
 
+  updateSiteQuery(siteInput);
+  const resolved = await resolveInput(siteInput);
+  await loadSitemap(resolved.itemId, token, resolved.summary);
+};
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const siteInput = siteInputEl.value.trim();
+  const token = tokenEl.value.trim();
+
   try {
-    const resolved = await resolveInput(siteInput);
-    await loadSitemap(resolved.itemId, token, resolved.summary);
+    await submitSiteInput(siteInput, token);
   } catch (error) {
     setStatus(error.message || "Unable to load sitemap.", true);
   }
 });
+
+const preloadSiteFromQuery = async () => {
+  const siteInput = new URLSearchParams(window.location.search)
+    .get(SITE_QUERY_PARAM)
+    ?.trim();
+  if (!siteInput) return;
+
+  siteInputEl.value = siteInput;
+
+  try {
+    await submitSiteInput(siteInput, tokenEl.value.trim());
+  } catch (error) {
+    setStatus(error.message || "Unable to load sitemap.", true);
+  }
+};
+
+preloadSiteFromQuery();
