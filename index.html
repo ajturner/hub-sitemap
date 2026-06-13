@@ -25,6 +25,7 @@
               name="siteInput"
               type="text"
               placeholder="e.g., dc.esri.com or 3ef..."
+              autocomplete="off"
               required
             />
             <small class="field-help">
@@ -34,7 +35,13 @@
           </label>
           <label class="field">
             <span>Optional token (private content)</span>
-            <input id="token" name="token" type="password" placeholder="" />
+            <input
+              id="token"
+              name="token"
+              type="password"
+              placeholder=""
+              autocomplete="current-password"
+            />
           </label>
           <button class="button" type="submit">Load Sitemap</button>
         </form>

@@ -33,7 +33,14 @@ const buildUrl = (path, params = {}) => {
 };
 
 const fetchJson = async (path, params) => {
-  const response = await fetch(buildUrl(path, params));
+  let response;
+
+  try {
+    response = await fetch(buildUrl(path, params));
+  } catch (error) {
+    throw new Error("Unable to reach ArcGIS Online.");
+  }
+
   if (!response.ok) {
     throw new Error(`Request failed: ${response.status}`);
   }
@@ -45,9 +52,15 @@ const fetchJson = async (path, params) => {
 };
 
 const fetchDomainJson = async (domain) => {
-  const response = await fetch(
-    `${HUB_DOMAIN_SERVICE_BASE}/${encodeURIComponent(domain)}`
-  );
+  let response;
+
+  try {
+    response = await fetch(
+      `${HUB_DOMAIN_SERVICE_BASE}/${encodeURIComponent(domain)}`
+    );
+  } catch (error) {
+    throw new Error("Unable to reach the Hub domains service.");
+  }
 
   if (!response.ok) {
     throw new Error(`Unable to resolve domain: ${response.status}`);
