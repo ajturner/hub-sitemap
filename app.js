@@ -1,4 +1,5 @@
 const AGO_BASE = "https://www.arcgis.com/sharing/rest";
+const HUB_DOMAIN_SERVICE_BASE = "https://hub.arcgis.com/utilities/domains";
 
 const form = document.getElementById("sitemap-form");
 const statusEl = document.getElementById("status");
@@ -41,6 +42,82 @@ const fetchJson = async (path, params) => {
     throw new Error(data.error.message || "ArcGIS request failed");
   }
   return data;
+};
+
+const fetchDomainJson = async (domain) => {
+  const response = await fetch(
+    `${HUB_DOMAIN_SERVICE_BASE}/${encodeURIComponent(domain)}`
+  );
+
+  if (!response.ok) {
+    throw new Error(`Unable to resolve domain: ${response.status}`);
+  }
+
+  const data = await response.json();
+  if (data?.error) {
+    throw new Error(data.error.message || "Hub domain lookup failed");
+  }
+
+  return data;
+};
+
+const normalizeDomainInput = (value) => {
+  if (!value) return null;
+
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  const candidate = /^[a-z]+:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+
+  try {
+    const url = new URL(candidate);
+    const host = url.hostname.toLowerCase().replace(/\.$/, "");
+    if (!host || !host.includes(".")) {
+      return null;
+    }
+    return host;
+  } catch (error) {
+    return null;
+  }
+};
+
+const resolveDomainItemId = (data) => {
+  return (
+    data?.site?.itemId ||
+    data?.site?.id ||
+    data?.siteId ||
+    data?.item?.id ||
+    data?.itemId ||
+    data?.id ||
+    null
+  );
+};
+
+const resolveInput = async (value) => {
+  const trimmed = value.trim();
+  const domain = normalizeDomainInput(trimmed);
+
+  if (!domain) {
+    return {
+      itemId: trimmed,
+      summary: `Item ID: ${trimmed}`,
+    };
+  }
+
+  setStatus(`Resolving ${domain}...`);
+  const domainData = await fetchDomainJson(domain);
+  const itemId = resolveDomainItemId(domainData);
+
+  if (!itemId) {
+    throw new Error("The Hub domains service did not return an item id.");
+  }
+
+  return {
+    itemId,
+    summary: `Domain: ${domain} · Resolved item ID: ${itemId}`,
+  };
 };
 
 const resolveCatalog = (data) => {
@@ -599,7 +676,7 @@ const loadSitesGraph = async (
   renderSitesGraph(sites, groupTitleMap);
 };
 
-const loadSitemap = async (itemId, token) => {
+const loadSitemap = async (itemId, token, resolvedSummary = "") => {
   setStatus("Loading Hub Site Application item...");
   clearOutput();
 
@@ -633,7 +710,9 @@ const loadSitemap = async (itemId, token) => {
     renderEmpty(
       "No catalog configuration was found for this Hub Site Application."
     );
-    summaryEl.textContent = `Item: ${item.title} (${item.type})`;
+    summaryEl.textContent = [resolvedSummary, `Item: ${item.title} (${item.type})`]
+      .filter(Boolean)
+      .join(" · ");
     setStatus("Catalog not found.", true);
     return;
   }
@@ -645,7 +724,9 @@ const loadSitemap = async (itemId, token) => {
 
   if (!groups.length) {
     renderEmpty("Catalog found, but it does not list any groups.");
-    summaryEl.textContent = `Item: ${item.title} (${item.type})`;
+    summaryEl.textContent = [resolvedSummary, `Item: ${item.title} (${item.type})`]
+      .filter(Boolean)
+      .join(" · ");
     setStatus("No groups in catalog.", true);
     return;
   }
@@ -687,7 +768,13 @@ const loadSitemap = async (itemId, token) => {
       .filter(([id]) => id)
   );
 
-  summaryEl.textContent = `Item: ${item.title} (${item.type}) · Groups: ${groupItems.length}`;
+  summaryEl.textContent = [
+    resolvedSummary,
+    `Item: ${item.title} (${item.type})`,
+    `Groups: ${groupItems.length}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   sitemapEl.innerHTML = "";
   groupItems.forEach(({ group, items }) => renderGroup(group, items));
@@ -700,16 +787,17 @@ const loadSitemap = async (itemId, token) => {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const itemId = document.getElementById("item-id").value.trim();
+  const siteInput = document.getElementById("site-input").value.trim();
   const token = document.getElementById("token").value.trim();
 
-  if (!itemId) {
-    setStatus("Please provide a Hub Site Application item id.", true);
+  if (!siteInput) {
+    setStatus("Please provide a Hub site domain or item id.", true);
     return;
   }
 
   try {
-    await loadSitemap(itemId, token);
+    const resolved = await resolveInput(siteInput);
+    await loadSitemap(resolved.itemId, token, resolved.summary);
   } catch (error) {
     setStatus(error.message || "Unable to load sitemap.", true);
   }
