@@ -11,26 +11,37 @@
       <header class="header">
         <h1>Hub Site App Sitemap</h1>
         <p>
-          Enter the item ID for an ArcGIS Online Hub Site Application. This will
-          load its catalog and render a sitemap of groups and items.
+          Enter a Hub site domain or item ID to load its catalog and render a
+          sitemap of groups and items without installing the Chrome extension.
         </p>
       </header>
 
       <section class="card">
         <form id="sitemap-form" class="form">
           <label class="field">
-            <span>Hub Site Application Item ID</span>
+            <span>Hub site domain or item ID</span>
             <input
-              id="item-id"
-              name="itemId"
+              id="site-input"
+              name="siteInput"
               type="text"
-              placeholder="e.g., 3ef..."
+              placeholder="e.g., dc.esri.com or 3ef..."
+              autocomplete="off"
               required
             />
+            <small class="field-help">
+              Domains are resolved with the Hub domains service before loading
+              the sitemap.
+            </small>
           </label>
           <label class="field">
             <span>Optional token (private content)</span>
-            <input id="token" name="token" type="password" placeholder="" />
+            <input
+              id="token"
+              name="token"
+              type="password"
+              placeholder=""
+              autocomplete="current-password"
+            />
           </label>
           <button class="button" type="submit">Load Sitemap</button>
         </form>
@@ -98,6 +109,19 @@
         >
           <div id="sites-graph" class="graph"></div>
         </div>
+      </section>
+
+      <section class="card callout">
+        <h2>Prefer the extension?</h2>
+        <p>
+          You can also use the Chrome extension version from the
+          <a
+            href="https://github.com/ajturner/hub-sitemap-preview"
+            target="_blank"
+            rel="noopener"
+            >project repository</a
+          >.
+        </p>
       </section>
     </main>
 
